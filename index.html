@@ -663,71 +663,145 @@ html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--fond);co
 
     <!-- ═══ LITIGES ═══ -->
     <div class="screen" id="screen-litiges">
-      <div class="alert alert-warning mb-4">
-        <span>⚖️</span>
-        <div><strong>1 litige en cours</strong> — Vous avez 48h pour soumettre vos preuves blockchain.</div>
+
+      <!-- SWITCHER -->
+      <div style="display:flex;gap:10px;margin-bottom:20px;background:var(--blanc);border-radius:var(--rayon);padding:6px;box-shadow:var(--ombre);width:fit-content">
+        <button id="btnVuеVendeur" class="btn btn-primary" onclick="switchVueLitige('vendeur')" style="display:flex;align-items:center;gap:8px">
+          <span>📤</span> Vue Vendeur — Aminata
+        </button>
+        <button id="btnVueAcheteur" class="btn btn-ghost" onclick="switchVueLitige('acheteur')" style="display:flex;align-items:center;gap:8px">
+          <span>📥</span> Vue Acheteur — Oumar
+        </button>
       </div>
 
-      <div class="grid-2 mb-4">
-        <div class="litige-card open">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
-            <div>
-              <div class="font-bold" style="font-size:1rem">Litige #LT-2026-047</div>
-              <div class="text-sm text-gris">Ouvert le 28 Jan 2026</div>
+      <!-- VUE VENDEUR -->
+      <div id="vueVendeur">
+        <div class="alert alert-warning mb-4"><span>⚖️</span><div><strong>1 litige en cours</strong> — Vous avez 48h pour soumettre vos preuves blockchain.</div></div>
+        <div class="grid-2 mb-4">
+          <div class="litige-card open">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+              <div><div class="font-bold">Litige #LT-2026-047</div><div class="text-sm text-gris">Ouvert le 28 Jan 2026</div></div>
+              <span class="litige-status status-open">🔴 En cours</span>
             </div>
-            <span class="litige-status status-open">🔴 En cours</span>
-          </div>
-          <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px;margin-bottom:14px">
-            <div class="text-sm"><strong>Transaction concernée :</strong> Vente de 20 sacs de mil à Oumar Idriss</div>
-            <div class="text-sm text-gris">Montant : 160 000 FCFA · TX Hash : e9b3a1f7...</div>
-          </div>
-          <div class="text-sm mb-4"><strong>Motif :</strong> Acheteur conteste la qualité — sacs reçus non conformes selon lui</div>
-          <div class="alert alert-warning" style="margin-bottom:14px">
-            <span>⏰</span>
-            <div>Il vous reste <strong>48 heures</strong> pour soumettre vos preuves blockchain</div>
-          </div>
-          <div style="display:flex;gap:10px">
-            <button class="btn btn-primary" style="flex:1" onclick="openLitigeModal()">📎 Soumettre mes preuves</button>
-            <button class="btn btn-ghost btn-sm" onclick="showScreen('historique')">Voir TX</button>
-          </div>
-        </div>
-
-        <div class="litige-card resolved">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
-            <div>
-              <div class="font-bold">Litige #LT-2025-089</div>
-              <div class="text-sm text-gris">Résolu le 15 Nov 2025</div>
+            <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px;margin-bottom:12px">
+              <div class="text-sm"><strong>Transaction :</strong> Vente de 20 sacs de mil à Oumar Idriss</div>
+              <div class="text-sm text-gris">Montant : 160 000 FCFA · TX Hash : e9b3a1f7...</div>
             </div>
-            <span class="litige-status status-resolved">✅ Résolu</span>
+            <div class="text-sm" style="margin-bottom:12px"><strong>Motif :</strong> Acheteur conteste la qualité des sacs reçus</div>
+            <div class="alert alert-warning" style="margin-bottom:12px"><span>⏰</span><div>Il vous reste <strong>48h</strong> pour soumettre vos preuves</div></div>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-primary" style="flex:1" onclick="openLitigeModal('vendeur')">📎 Soumettre mes preuves</button>
+              <button class="btn btn-ghost btn-sm" onclick="showScreen('historique')">Voir TX</button>
+            </div>
           </div>
-          <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px;margin-bottom:12px">
-            <div class="text-sm"><strong>Transaction :</strong> Achat de 50m de tissu à Haoua Abdel</div>
-            <div class="text-sm text-gris">Montant : 85 000 FCFA</div>
-          </div>
-          <div class="alert alert-success">
-            <span>✅</span>
-            <div>Résolu en votre faveur — Preuves blockchain acceptées par l'arbitre</div>
+          <div class="litige-card resolved">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+              <div><div class="font-bold">Litige #LT-2025-089</div><div class="text-sm text-gris">Résolu le 15 Nov 2025</div></div>
+              <span class="litige-status status-resolved">✅ Résolu</span>
+            </div>
+            <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px;margin-bottom:12px">
+              <div class="text-sm"><strong>Transaction :</strong> Achat de 50m de tissu à Haoua Abdel</div>
+              <div class="text-sm text-gris">Montant : 85 000 FCFA</div>
+            </div>
+            <div class="alert alert-success"><span>✅</span><div>Résolu en votre faveur — Preuves blockchain acceptées</div></div>
           </div>
         </div>
       </div>
 
+      <!-- VUE ACHETEUR -->
+      <div id="vueAcheteur" style="display:none">
+        <div class="alert alert-danger mb-4" style="background:var(--rouge-light);border-left:4px solid var(--rouge)">
+          <span>📥</span><div><strong>Vue Acheteur — Oumar Idriss</strong> — Vous avez ouvert ce litige. Soumettez vos preuves pour que l'arbitre puisse trancher équitablement.</div>
+        </div>
+        <div class="grid-2 mb-4">
+          <div class="litige-card open">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+              <div><div class="font-bold">Litige #LT-2026-047</div><div class="text-sm text-gris">Ouvert par vous le 28 Jan 2026</div></div>
+              <span class="litige-status status-open">🔴 En cours</span>
+            </div>
+            <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px;margin-bottom:12px">
+              <div class="text-sm"><strong>Transaction :</strong> Achat de 20 sacs de mil auprès de Aminata Mahamat</div>
+              <div class="text-sm text-gris">Montant payé : 160 000 FCFA · TX Hash : e9b3a1f7...</div>
+            </div>
+            <div class="text-sm" style="margin-bottom:12px"><strong>Votre motif :</strong> Mil reçu humide et poids insuffisant — non conforme à l'accord</div>
+            <!-- ÉTAT DES PREUVES -->
+            <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:14px;margin-bottom:12px">
+              <div class="font-bold text-sm text-bleu" style="margin-bottom:10px">📊 État des preuves soumises</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span class="text-sm">📥 Vos preuves (acheteur)</span>
+                  <span id="acheteurPreuvesStatus" class="tx-badge badge-pending">⏳ En attente</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span class="text-sm">📤 Preuves du vendeur</span>
+                  <span id="vendeurPreuvesStatus" class="tx-badge badge-pending">⏳ En attente</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span class="text-sm">⚖️ Décision arbitre</span>
+                  <span class="tx-badge" style="background:var(--gris-light);color:var(--gris);border:1px solid #ccc">⏸ En attente des preuves</span>
+                </div>
+              </div>
+            </div>
+            <div class="alert alert-warning" style="margin-bottom:12px"><span>⏰</span><div>Délai restant : <strong>48 heures</strong></div></div>
+            <button class="btn btn-danger" style="width:100%" onclick="openLitigeModal('acheteur')">📎 Soumettre mes preuves (acheteur)</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="card" style="background:#0D1B35">
+              <div class="hash-label">⛓ Preuves blockchain — Les deux parties</div>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+                <div style="background:rgba(255,255,255,0.05);border-radius:var(--rayon-sm);padding:12px;border-left:3px solid var(--bleu2)">
+                  <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:6px">📤 VENDEUR — Aminata Mahamat</div>
+                  <div id="vendeurHashDisplay" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:rgba(255,255,255,0.3);font-style:italic">En attente de soumission...</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.05);border-radius:var(--rayon-sm);padding:12px;border-left:3px solid var(--rouge)">
+                  <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:6px">📥 ACHETEUR — Oumar Idriss</div>
+                  <div id="acheteurHashDisplay" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:rgba(255,255,255,0.3);font-style:italic">En attente de soumission...</div>
+                </div>
+              </div>
+              <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1)">
+                <div style="font-size:0.75rem;color:rgba(255,255,255,0.4)">🔒 Une fois soumises, les preuves sont permanentes et non modifiables sur la blockchain Polygon</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="font-size:0.9rem">Comment l'arbitrage fonctionne</div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--bleu);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0">1</div>
+                  <div class="text-sm">Les <strong>deux parties</strong> soumettent leurs preuves indépendamment</div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--bleu);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0">2</div>
+                  <div class="text-sm">Chaque preuve est <strong>hashée séparément</strong> sur la blockchain — immuable et horodatée</div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start">
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--bleu);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0">3</div>
+                  <div class="text-sm">L'arbitre voit les <strong>deux versions</strong> avec horodatages et rend sa décision objective</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPLICATION COMMUNE -->
       <div class="card">
-        <div class="card-title">Comment fonctionne la résolution de litiges ?</div>
+        <div class="card-title">Pourquoi la blockchain garantit l'équité ?</div>
         <div class="grid-3" style="gap:16px">
           <div style="text-align:center;padding:16px">
             <div style="font-size:2rem;margin-bottom:8px">📝</div>
             <div class="font-bold text-bleu" style="margin-bottom:4px">1. Déclaration</div>
-            <div class="text-sm text-gris">L'une des parties ouvre un litige en indiquant la transaction concernée</div>
+            <div class="text-sm text-gris">L'une des parties ouvre un litige en indiquant la transaction par son hash blockchain</div>
           </div>
           <div style="text-align:center;padding:16px">
             <div style="font-size:2rem;margin-bottom:8px">🔐</div>
-            <div class="font-bold text-bleu" style="margin-bottom:4px">2. Preuves blockchain</div>
-            <div class="text-sm text-gris">Chaque partie soumet ses preuves — hashées et enregistrées sur la blockchain</div>
+            <div class="font-bold text-bleu" style="margin-bottom:4px">2. Preuves des deux parties</div>
+            <div class="text-sm text-gris">Vendeur ET acheteur soumettent chacun leurs preuves — hashées séparément sur la blockchain</div>
           </div>
           <div style="text-align:center;padding:16px">
             <div style="font-size:2rem;margin-bottom:8px">⚖️</div>
-            <div class="font-bold text-bleu" style="margin-bottom:4px">3. Arbitrage</div>
-            <div class="text-sm text-gris">L'arbitre consulte les preuves immuables et rend une décision documentée</div>
+            <div class="font-bold text-bleu" style="margin-bottom:4px">3. Arbitrage objectif</div>
+            <div class="text-sm text-gris">L'arbitre consulte les deux versions immuables et rend une décision documentée sur la blockchain</div>
           </div>
         </div>
       </div>
@@ -884,19 +958,19 @@ html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--fond);co
 <div class="modal-overlay" id="litigeModal">
   <div class="modal" style="position:relative">
     <button class="modal-close" onclick="closeLitigeModal()">×</button>
-    <div class="modal-title">⚖️ Soumettre mes preuves — Litige #LT-2026-047</div>
-    <div class="alert alert-info mb-4">
-      <span>ℹ️</span>
-      <div>Vos preuves seront hashées et enregistrées sur la blockchain. Elles ne pourront plus être modifiées.</div>
+    <div class="modal-title" id="litigeModalTitle">⚖️ Soumettre mes preuves — Litige #LT-2026-047</div>
+    <div class="alert alert-info mb-4" id="litigeModalRole">
+      <span>📤</span>
+      <div><strong>Vous soumettez en tant que : Vendeur (Aminata Mahamat)</strong><br/>Vos preuves seront hashées et enregistrées sur la blockchain. Elles ne pourront plus être modifiées.</div>
     </div>
     <div class="form-group">
       <label class="form-label">Preuve principale : reçu de transaction</label>
       <div style="background:var(--vert-light);border-radius:var(--rayon-sm);padding:12px;border:1.5px solid var(--vert)">
-        <div class="text-sm text-vert">✅ Transaction TX #a3f7b2c1 automatiquement jointe — Hash blockchain vérifié</div>
+        <div class="text-sm text-vert">✅ Transaction TX #e9b3a1f7 automatiquement jointe — Hash blockchain vérifié et immuable</div>
       </div>
     </div>
     <div class="form-group">
-      <label class="form-label">Photo de la marchandise livrée</label>
+      <label class="form-label" id="photoLabel">Photo de la marchandise livrée</label>
       <div style="border:2px dashed #E0E4EA;border-radius:var(--rayon-sm);padding:24px;text-align:center;cursor:pointer;background:var(--gris-light)">
         <div style="font-size:2rem;margin-bottom:6px">📷</div>
         <div class="text-sm text-gris">Glisser-déposer ou cliquer pour sélectionner une photo</div>
@@ -904,15 +978,15 @@ html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--fond);co
     </div>
     <div class="form-group">
       <label class="form-label">Votre version des faits</label>
-      <textarea class="form-textarea" placeholder="Décrivez ce qui s'est passé : j'ai livré 20 sacs de mil de qualité standard le 25 janvier, comme convenu lors de notre accord...">J'ai livré 20 sacs de mil de qualité standard le 25 janvier 2026, comme convenu. L'acheteur a réceptionné la marchandise sans réserve à ce moment-là. Les photos prouvent l'état des sacs à la livraison.</textarea>
+      <textarea class="form-textarea" id="litigeTexte">J'ai livré 20 sacs de mil de qualité standard le 25 janvier 2026, comme convenu. L'acheteur a réceptionné la marchandise sans réserve à ce moment-là. Les photos prouvent l'état des sacs à la livraison.</textarea>
     </div>
     <div class="form-group">
       <label class="form-label">Témoins (optionnel)</label>
-      <input class="form-input" placeholder="Numéro de téléphone d'un témoin" value="+235 66 78 34 21"/>
+      <input class="form-input" id="litigeTemoins" placeholder="Numéro de téléphone d'un témoin" value="+235 66 78 34 21"/>
     </div>
     <div style="display:flex;gap:12px">
       <button class="btn btn-ghost" style="flex:1" onclick="closeLitigeModal()">Annuler</button>
-      <button class="btn btn-primary" style="flex:1" onclick="soumettrePreuves()">🔐 Soumettre sur blockchain</button>
+      <button class="btn btn-primary" style="flex:1" id="litigeSubmitBtn" onclick="soumettrePreuves()">🔐 Soumettre sur blockchain</button>
     </div>
   </div>
 </div>
