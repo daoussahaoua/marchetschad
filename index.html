@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>MarchéTchad — Application Démo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bleu:#1A3A6B;--bleu2:#2563EB;--bleu-light:#D6EAF8;
+  --or:#D4A017;--or2:#F5C842;
+  --vert:#1A7A4A;--vert-light:#D5F5E3;
+  --rouge:#C0392B;--rouge-light:#FADBD8;
+  --fond:#F0EDE6;--blanc:#FFFFFF;--texte:#1C1C1C;--gris:#6B7280;--gris-light:#F4F6F7;
+  --ombre:0 4px 20px rgba(26,58,107,0.12);
+  --ombre-lg:0 12px 40px rgba(26,58,107,0.18);
+  --rayon:14px;--rayon-sm:8px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--fond);color:var(--texte);overflow:hidden}
+
+/* LAYOUT */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:260px;background:var(--bleu);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.screen{flex:1;overflow-y:auto;padding:28px;display:none}
+.screen.active{display:block}
+
+/* SIDEBAR */
+.sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.logo-text{font-family:'Playfair Display',serif;font-size:1.5rem;color:#fff}
+.logo-text span{color:var(--or2)}
+.logo-sub{font-size:0.72rem;color:rgba(255,255,255,0.5);margin-top:2px;letter-spacing:0.5px}
+
+.sidebar-profile{padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--or);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--bleu);font-size:1rem;flex-shrink:0}
+.profile-info .name{color:#fff;font-weight:600;font-size:0.9rem}
+.profile-info .role{color:rgba(255,255,255,0.5);font-size:0.75rem}
+
+.sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--rayon-sm);cursor:pointer;transition:all 0.2s;color:rgba(255,255,255,0.65);font-size:0.88rem;font-weight:500;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:#fff}
+.nav-item.active{background:rgba(255,255,255,0.15);color:#fff}
+.nav-item .icon{font-size:1.1rem;width:22px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--rouge);color:#fff;font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:20px}
+
+.sidebar-score{margin:12px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:var(--rayon);padding:16px}
+.score-label{color:rgba(255,255,255,0.5);font-size:0.72rem;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:8px}
+.score-value{display:flex;align-items:baseline;gap:6px}
+.score-num{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--or2);font-weight:700;line-height:1}
+.score-max{color:rgba(255,255,255,0.4);font-size:0.85rem}
+.score-bar{height:5px;background:rgba(255,255,255,0.15);border-radius:10px;margin-top:10px;overflow:hidden}
+.score-fill{height:100%;background:linear-gradient(90deg,var(--or),var(--or2));border-radius:10px;transition:width 1s ease}
+.score-tag{margin-top:8px;font-size:0.75rem;color:var(--or2);font-weight:600}
+
+/* TOPBAR */
+.topbar{background:var(--blanc);border-bottom:1px solid rgba(0,0,0,0.07);padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--bleu);font-weight:700}
+.topbar-actions{display:flex;gap:10px;align-items:center}
+.btn{padding:9px 18px;border-radius:var(--rayon-sm);font-size:0.85rem;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;font-family:'DM Sans',sans-serif}
+.btn-primary{background:var(--bleu);color:#fff}
+.btn-primary:hover{background:#0D2247;transform:translateY(-1px);box-shadow:var(--ombre)}
+.btn-success{background:var(--vert);color:#fff}
+.btn-success:hover{background:#145c38}
+.btn-or{background:var(--or);color:var(--bleu)}
+.btn-or:hover{background:var(--or2)}
+.btn-ghost{background:transparent;border:1.5px solid var(--bleu);color:var(--bleu)}
+.btn-ghost:hover{background:var(--bleu-light)}
+.btn-sm{padding:6px 14px;font-size:0.8rem}
+.btn-danger{background:var(--rouge);color:#fff}
+
+/* CARDS */
+.card{background:var(--blanc);border-radius:var(--rayon);padding:24px;box-shadow:var(--ombre)}
+.card-title{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--bleu);margin-bottom:16px;font-weight:700}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* STAT CARDS */
+.stat-card{background:var(--blanc);border-radius:var(--rayon);padding:20px;box-shadow:var(--ombre);border-left:4px solid var(--bleu)}
+.stat-card.or{border-color:var(--or)}
+.stat-card.vert{border-color:var(--vert)}
+.stat-card.rouge{border-color:var(--rouge)}
+.stat-num{font-family:'Playfair Display',serif;font-size:2rem;color:var(--bleu);font-weight:900;line-height:1}
+.stat-card.or .stat-num{color:var(--or)}
+.stat-card.vert .stat-num{color:var(--vert)}
+.stat-num-sm{font-size:1.5rem}
+.stat-label{font-size:0.8rem;color:var(--gris);margin-top:6px}
+.stat-change{font-size:0.75rem;margin-top:4px;font-weight:600}
+.stat-change.up{color:var(--vert)}
+
+/* TRANSACTIONS */
+.tx-list{display:flex;flex-direction:column;gap:10px}
+.tx-item{background:var(--blanc);border-radius:var(--rayon-sm);padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,0.06);display:flex;align-items:center;gap:14px;cursor:pointer;transition:all 0.2s;border:1.5px solid transparent}
+.tx-item:hover{border-color:var(--bleu-light);transform:translateX(4px)}
+.tx-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.tx-icon.vente{background:var(--bleu-light)}
+.tx-icon.achat{background:var(--vert-light)}
+.tx-info{flex:1}
+.tx-name{font-weight:600;font-size:0.9rem}
+.tx-meta{font-size:0.78rem;color:var(--gris);margin-top:2px}
+.tx-amount{text-align:right}
+.tx-fcfa{font-weight:700;font-size:0.95rem}
+.tx-fcfa.vente{color:var(--bleu)}
+.tx-fcfa.achat{color:var(--vert)}
+.tx-hash{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--gris);margin-top:2px}
+.tx-badge{font-size:0.68rem;padding:3px 8px;border-radius:20px;font-weight:600}
+.badge-confirmed{background:var(--vert-light);color:var(--vert)}
+.badge-pending{background:#FEF9E7;color:var(--or)}
+.badge-litige{background:var(--rouge-light);color:var(--rouge)}
+
+/* FORM */
+.form-group{margin-bottom:18px}
+.form-label{font-size:0.82rem;font-weight:600;color:var(--bleu);margin-bottom:7px;display:block}
+.form-input,.form-select,.form-textarea{width:100%;padding:11px 14px;border:1.5px solid #E0E4EA;border-radius:var(--rayon-sm);font-size:0.9rem;font-family:'DM Sans',sans-serif;transition:border 0.2s;background:var(--blanc);color:var(--texte)}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--bleu);box-shadow:0 0 0 3px rgba(26,58,107,0.08)}
+.form-textarea{resize:vertical;min-height:80px}
+.form-hint{font-size:0.75rem;color:var(--gris);margin-top:5px}
+.toggle-group{display:flex;gap:0;border:1.5px solid var(--bleu);border-radius:var(--rayon-sm);overflow:hidden}
+.toggle-btn{flex:1;padding:10px;text-align:center;cursor:pointer;font-weight:600;font-size:0.88rem;transition:all 0.2s;border:none;background:transparent;color:var(--bleu);font-family:'DM Sans',sans-serif}
+.toggle-btn.active{background:var(--bleu);color:#fff}
+
+/* BLOCKCHAIN HASH */
+.hash-box{background:#0D2247;border-radius:var(--rayon-sm);padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--or2);word-break:break-all;border:1px solid rgba(212,160,23,0.3)}
+.hash-label{font-family:'DM Sans',sans-serif;font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* SCORE RING */
+.score-ring-container{display:flex;flex-direction:column;align-items:center;padding:20px 0}
+.score-ring{position:relative;width:140px;height:140px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-ring-num .big{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--bleu);font-weight:900;line-height:1}
+.score-ring-num .small{font-size:0.75rem;color:var(--gris)}
+.score-level{margin-top:12px;font-size:0.85rem;font-weight:700;color:var(--vert)}
+
+/* PROGRESS BARS */
+.progress-item{margin-bottom:14px}
+.progress-header{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px}
+.progress-header .label{color:var(--texte);font-weight:500}
+.progress-header .val{font-weight:700;color:var(--bleu)}
+.progress-bar{height:8px;background:var(--gris-light);border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;border-radius:10px;transition:width 1.2s ease}
+.fill-bleu{background:linear-gradient(90deg,var(--bleu),var(--bleu2))}
+.fill-vert{background:linear-gradient(90deg,var(--vert),#27AE60)}
+.fill-or{background:linear-gradient(90deg,var(--or),var(--or2))}
+
+/* ALERT */
+.alert{border-radius:var(--rayon-sm);padding:14px 18px;margin-bottom:16px;font-size:0.88rem;display:flex;align-items:flex-start;gap:10px}
+.alert-success{background:var(--vert-light);border-left:4px solid var(--vert);color:#145c38}
+.alert-warning{background:#FEF9E7;border-left:4px solid var(--or);color:#7D6608}
+.alert-danger{background:var(--rouge-light);border-left:4px solid var(--rouge);color:var(--rouge)}
+.alert-info{background:var(--bleu-light);border-left:4px solid var(--bleu);color:var(--bleu)}
+
+/* LITIGE */
+.litige-card{background:var(--blanc);border-radius:var(--rayon);padding:20px;box-shadow:var(--ombre);border:2px solid transparent;transition:all 0.2s}
+.litige-card.open{border-color:var(--rouge-light)}
+.litige-card.resolved{border-color:var(--vert-light)}
+.litige-status{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:700}
+.status-open{background:var(--rouge-light);color:var(--rouge)}
+.status-resolved{background:var(--vert-light);color:var(--vert)}
+.status-pending{background:#FEF9E7;color:#7D6608}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--blanc);border-radius:var(--rayon);padding:32px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:var(--ombre-lg);animation:slideUp 0.3s ease}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--bleu);margin-bottom:20px}
+.modal-close{position:absolute;top:20px;right:24px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--gris)}
+
+/* SUCCESS SCREEN */
+.success-screen{text-align:center;padding:40px 20px}
+.success-icon{width:80px;height:80px;background:var(--vert-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 20px}
+.success-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--bleu);margin-bottom:8px}
+.success-sub{color:var(--gris);font-size:0.9rem;margin-bottom:24px}
+
+/* IMF */
+.imf-card{background:var(--blanc);border-radius:var(--rayon);padding:20px;box-shadow:var(--ombre);display:flex;gap:16px;align-items:flex-start;border:2px solid transparent;transition:all 0.2s;cursor:pointer}
+.imf-card:hover{border-color:var(--bleu-light)}
+.imf-avatar{width:48px;height:48px;border-radius:var(--rayon-sm);background:var(--bleu);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.9rem;flex-shrink:0}
+.imf-info{flex:1}
+.imf-name{font-weight:700;color:var(--bleu);font-size:0.95rem}
+.imf-meta{font-size:0.8rem;color:var(--gris);margin-top:3px}
+.imf-score-badge{padding:4px 12px;border-radius:20px;font-size:0.78rem;font-weight:700}
+.score-high{background:var(--vert-light);color:var(--vert)}
+.score-med{background:#FEF9E7;color:#7D6608}
+.score-low{background:var(--rouge-light);color:var(--rouge)}
+
+/* SECTION HEADERS */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title-sm{font-family:'Playfair Display',serif;font-size:1rem;color:var(--bleu);font-weight:700}
+.see-all{font-size:0.8rem;color:var(--bleu2);cursor:pointer;font-weight:600;background:none;border:none;font-family:'DM Sans',sans-serif}
+.see-all:hover{text-decoration:underline}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:var(--gris-light);border-radius:var(--rayon-sm);padding:4px;margin-bottom:20px}
+.tab{flex:1;padding:8px;text-align:center;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:600;color:var(--gris);border:none;background:none;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.tab.active{background:var(--blanc);color:var(--bleu);box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+
+/* DIVIDER */
+.divider{height:1px;background:rgba(0,0,0,0.07);margin:20px 0}
+
+/* BLOCKCHAIN ANIMATION */
+.chain-anim{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:12px 0}
+.block{background:#0D2247;border:1px solid rgba(212,160,23,0.4);border-radius:6px;padding:8px 12px;flex-shrink:0;text-align:center}
+.block-num{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--or2);font-weight:700}
+.block-hash{font-family:'JetBrains Mono',monospace;font-size:0.58rem;color:rgba(255,255,255,0.4);margin-top:2px}
+.block-new{border-color:var(--or2);animation:pulse 2s infinite}
+.chain-link{color:var(--or);font-size:1.2rem;flex-shrink:0}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,160,23,0.4)}50%{box-shadow:0 0 0 6px rgba(212,160,23,0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(26,58,107,0.2);border-radius:10px}
+
+/* MOBILE RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .grid-3,.grid-4{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+}
+
+.mb-4{margin-bottom:16px}
+.mb-6{margin-bottom:24px}
+.mt-4{margin-top:16px}
+.flex{display:flex}
+.gap-3{gap:12px}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.text-sm{font-size:0.85rem}
+.text-gris{color:var(--gris)}
+.font-bold{font-weight:700}
+.text-vert{color:var(--vert)}
+.text-rouge{color:var(--rouge)}
+.text-bleu{color:var(--bleu)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">Marché<span>Tchad</span></div>
+      <div class="logo-sub">🇹🇩 Blockchain · Commerce Local</div>
+    </div>
+    <div class="sidebar-profile">
+      <div class="avatar">AM</div>
+      <div class="profile-info">
+        <div class="name">Aminata Mahamat</div>
+        <div class="role">Commerçante · N'Djamena</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showScreen('dashboard')">
+        <span class="icon">🏠</span> Tableau de bord
+      </button>
+      <button class="nav-item" onclick="showScreen('transaction')">
+        <span class="icon">➕</span> Nouvelle transaction
+      </button>
+      <button class="nav-item" onclick="showScreen('historique')">
+        <span class="icon">📋</span> Historique
+      </button>
+      <button class="nav-item" onclick="showScreen('reputation')">
+        <span class="icon">⭐</span> Ma réputation
+      </button>
+      <button class="nav-item" onclick="showScreen('litiges')">
+        <span class="icon">⚖️</span> Litiges
+        <span class="nav-badge">1</span>
+      </button>
+      <button class="nav-item" onclick="showScreen('credit')">
+        <span class="icon">💳</span> Microcrédit
+      </button>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.1)">
+        <button class="nav-item" onclick="showScreen('imf')">
+          <span class="icon">🏦</span> Vue Institution
+        </button>
+      </div>
+    </nav>
+    <div class="sidebar-score">
+      <div class="score-label">Score de réputation</div>
+      <div class="score-value">
+        <span class="score-num" id="sidebarScore">78</span>
+        <span class="score-max">/100</span>
+      </div>
+      <div class="score-bar"><div class="score-fill" id="sidebarFill" style="width:78%"></div></div>
+      <div class="score-tag">⭐ Très fiable</div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="pageTitle">Tableau de bord</div>
+      <div class="topbar-actions">
+        <span style="font-size:0.8rem;color:var(--gris)">🇹🇩 Marché Central · N'Djamena</span>
+        <button class="btn btn-primary btn-sm" onclick="showScreen('transaction')">+ Transaction</button>
+      </div>
+    </div>
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="alert alert-info mb-6">
+        <span>⛓️</span>
+        <div><strong>Blockchain connectée</strong> — Réseau Polygon · 47 transactions enregistrées · Dernière sync il y a 2 min</div>
+      </div>
+
+      <div class="grid-4 mb-6">
+        <div class="stat-card">
+          <div class="stat-num">47</div>
+          <div class="stat-label">Transactions totales</div>
+          <div class="stat-change up">↑ +3 ce mois</div>
+        </div>
+        <div class="stat-card or">
+          <div class="stat-num" style="color:var(--or)">78</div>
+          <div class="stat-label">Score de réputation</div>
+          <div class="stat-change up">↑ +2 pts</div>
+        </div>
+        <div class="stat-card vert">
+          <div class="stat-num stat-num-sm">485 000</div>
+          <div class="stat-label">Volume FCFA (mois)</div>
+          <div class="stat-change up">↑ +12%</div>
+        </div>
+        <div class="stat-card rouge">
+          <div class="stat-num" style="color:var(--rouge)">0</div>
+          <div class="stat-label">Litiges en cours</div>
+          <div class="stat-change" style="color:var(--vert)">✓ Aucun litige</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-6">
+        <div class="card">
+          <div class="section-header">
+            <div class="card-title">Transactions récentes</div>
+            <button class="see-all" onclick="showScreen('historique')">Voir tout →</button>
+          </div>
+          <div class="tx-list" id="recentTx"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Blockchain — Derniers blocs</div>
+          <div style="background:#0D1B35;border-radius:var(--rayon-sm);padding:16px;overflow:hidden">
+            <div class="chain-anim" id="chainAnim"></div>
+          </div>
+          <div class="mt-4">
+            <div class="hash-label" style="color:var(--gris);font-family:'DM Sans',sans-serif;font-size:0.78rem;margin-bottom:6px">Dernier hash enregistré</div>
+            <div class="hash-box" id="lastHash">a3f7b2c1d9e4f6a8b3c7d2e1f9a4b8c3...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Actions rapides</div>
+          <div class="grid-2" style="gap:12px">
+            <button class="btn btn-primary" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:var(--rayon)" onclick="showScreen('transaction');setTxType('vente')">
+              <span style="font-size:1.5rem">📤</span>
+              <span>Enregistrer une vente</span>
+            </button>
+            <button class="btn btn-success" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:var(--rayon)" onclick="showScreen('transaction');setTxType('achat')">
+              <span style="font-size:1.5rem">📥</span>
+              <span>Enregistrer un achat</span>
+            </button>
+            <button class="btn btn-ghost" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:var(--rayon)" onclick="showScreen('credit')">
+              <span style="font-size:1.5rem">💳</span>
+              <span>Demander crédit</span>
+            </button>
+            <button class="btn btn-ghost" style="padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:var(--rayon)" onclick="showScreen('reputation')">
+              <span style="font-size:1.5rem">⭐</span>
+              <span>Mon profil</span>
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Résumé du mois — Janvier 2026</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="progress-item">
+              <div class="progress-header"><span class="label">Ventes</span><span class="val">320 000 FCFA</span></div>
+              <div class="progress-bar"><div class="progress-fill fill-bleu" style="width:75%"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span class="label">Achats</span><span class="val">165 000 FCFA</span></div>
+              <div class="progress-bar"><div class="progress-fill fill-vert" style="width:40%"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span class="label">Transactions confirmées</span><span class="val">94%</span></div>
+              <div class="progress-bar"><div class="progress-fill fill-or" style="width:94%"></div></div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="text-sm text-gris">🌍 Partenaires commerciaux ce mois : <strong class="text-bleu">8 commerçants</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TRANSACTION ═══ -->
+    <div class="screen" id="screen-transaction">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Enregistrer une transaction</div>
+          <div class="form-group">
+            <label class="form-label">Type de transaction</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="btnVente" onclick="setTxType('vente')">📤 VENTE</button>
+              <button class="toggle-btn" id="btnAchat" onclick="setTxType('achat')">📥 ACHAT</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Produit</label>
+            <select class="form-select" id="txProduit">
+              <option>Mil (sac 50kg)</option>
+              <option>Riz importé (sac 25kg)</option>
+              <option>Bœuf (tête)</option>
+              <option>Mouton</option>
+              <option>Tissu (mètre)</option>
+              <option>Huile de palme (bidon)</option>
+              <option>Arachides (sac)</option>
+              <option>Autre produit</option>
+            </select>
+          </div>
+          <div class="grid-2" style="gap:12px">
+            <div class="form-group">
+              <label class="form-label">Quantité</label>
+              <input class="form-input" type="number" id="txQte" placeholder="ex: 10" value="5"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Unité</label>
+              <select class="form-select" id="txUnit">
+                <option>sacs</option><option>kg</option><option>têtes</option><option>mètres</option><option>bidons</option><option>unités</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Montant total (FCFA)</label>
+            <input class="form-input" type="number" id="txMontant" placeholder="ex: 75000" value="75000"/>
+            <div class="form-hint">Prix total de la transaction en francs CFA</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" id="partnerLabel">Acheteur</label>
+            <input class="form-input" id="txPartner" placeholder="+235 66 XX XX XX ou nom" value="+235 66 44 12 87"/>
+            <div class="form-hint" id="partnerHint">Numéro Mobile Money ou nom du partenaire</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Marché / Lieu</label>
+            <select class="form-select">
+              <option>Marché Central N'Djamena</option>
+              <option>Marché de Moundou</option>
+              <option>Marché de Sarh</option>
+              <option>Marché de Abéché</option>
+              <option>Autre marché</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:14px;font-size:1rem" onclick="enregistrerTransaction()">
+            🔐 Enregistrer sur la blockchain
+          </button>
+        </div>
+
+        <div>
+          <div class="card mb-4">
+            <div class="card-title">Aperçu de la transaction</div>
+            <div id="txPreview" style="display:flex;flex-direction:column;gap:10px">
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gris">Type</span>
+                <span class="font-bold text-bleu" id="prevType">Vente</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gris">Produit</span>
+                <span class="font-bold" id="prevProduit">Mil (sac 50kg)</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gris">Quantité</span>
+                <span class="font-bold" id="prevQte">5 sacs</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gris">Montant</span>
+                <span class="font-bold" style="font-size:1.1rem;color:var(--bleu)" id="prevMontant">75 000 FCFA</span>
+              </div>
+              <div class="divider"></div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gris">Date & heure</span>
+                <span class="font-bold text-sm" id="prevDate"></span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm text-gris">Réseau</span>
+                <span class="tx-badge badge-confirmed">⛓ Polygon</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="background:#0D1B35">
+            <div class="hash-label">🔐 Sécurité blockchain</div>
+            <div style="color:rgba(255,255,255,0.7);font-size:0.85rem;margin-top:8px;line-height:1.6">
+              Chaque transaction reçoit un identifiant unique horodaté et non modifiable. Personne ne peut falsifier cet enregistrement.
+            </div>
+            <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+              <div style="color:var(--or2);font-size:0.8rem">✓ Signature cryptographique</div>
+              <div style="color:var(--or2);font-size:0.8rem">✓ Horodatage immuable</div>
+              <div style="color:var(--or2);font-size:0.8rem">✓ Enregistrement permanent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CONFIRMATION ═══ -->
+    <div class="screen" id="screen-confirmation">
+      <div style="max-width:600px;margin:0 auto">
+        <div class="card">
+          <div class="success-screen">
+            <div class="success-icon">✅</div>
+            <div class="success-title">Transaction enregistrée !</div>
+            <div class="success-sub">Votre transaction est sécurisée sur la blockchain Polygon</div>
+          </div>
+
+          <div class="alert alert-success">
+            <span>⛓️</span>
+            <div>Bloc confirmé sur le réseau Polygon en <strong>1.8 secondes</strong></div>
+          </div>
+
+          <div class="mb-4">
+            <div class="hash-label">Détails de la transaction</div>
+            <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:16px;display:flex;flex-direction:column;gap:10px;margin-top:8px">
+              <div class="flex justify-between"><span class="text-gris text-sm">Type</span><span class="font-bold" id="confType">Vente</span></div>
+              <div class="flex justify-between"><span class="text-gris text-sm">Produit</span><span class="font-bold" id="confProduit">—</span></div>
+              <div class="flex justify-between"><span class="text-gris text-sm">Montant</span><span class="font-bold text-bleu" id="confMontant">—</span></div>
+              <div class="flex justify-between"><span class="text-gris text-sm">Partenaire</span><span class="font-bold" id="confPartner">—</span></div>
+              <div class="flex justify-between"><span class="text-gris text-sm">Horodatage</span><span class="font-bold text-sm" id="confDate">—</span></div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="hash-label">Preuve blockchain (Hash de transaction)</div>
+            <div class="hash-box mt-4" id="confHash" style="margin-top:8px">—</div>
+            <div class="text-sm text-gris mt-4" style="margin-top:8px">🔒 Ce hash est permanent et non modifiable. Conservez-le comme preuve.</div>
+          </div>
+
+          <div style="background:var(--vert-light);border-radius:var(--rayon-sm);padding:16px;display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div class="text-sm text-gris">Nouveau score de réputation</div>
+              <div style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--bleu);font-weight:900" id="confScore">79/100</div>
+            </div>
+            <div style="font-size:2rem">📈</div>
+          </div>
+
+          <div class="mt-4" style="display:flex;gap:12px">
+            <button class="btn btn-ghost" style="flex:1" onclick="showScreen('historique')">Voir l'historique</button>
+            <button class="btn btn-primary" style="flex:1" onclick="showScreen('dashboard')">Tableau de bord</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ HISTORIQUE ═══ -->
+    <div class="screen" id="screen-historique">
+      <div class="card mb-4" style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px">
+        <div style="display:flex;gap:8px">
+          <button class="tab active" onclick="filterTx('tout',this)">Toutes</button>
+          <button class="tab" onclick="filterTx('vente',this)">Ventes</button>
+          <button class="tab" onclick="filterTx('achat',this)">Achats</button>
+        </div>
+        <div class="text-sm text-gris" id="txCount">47 transactions</div>
+      </div>
+
+      <div class="grid-3 mb-4">
+        <div class="stat-card"><div class="stat-num stat-num-sm">47</div><div class="stat-label">Total transactions</div></div>
+        <div class="stat-card vert"><div class="stat-num stat-num-sm">485 000</div><div class="stat-label">Volume FCFA</div></div>
+        <div class="stat-card or"><div class="stat-num stat-num-sm" style="color:var(--or)">94%</div><div class="stat-label">Taux de confirmation</div></div>
+      </div>
+
+      <div class="tx-list" id="allTx"></div>
+    </div>
+
+    <!-- ═══ RÉPUTATION ═══ -->
+    <div class="screen" id="screen-reputation">
+      <div class="grid-2 mb-4">
+        <div class="card">
+          <div class="card-title">Score global</div>
+          <div class="score-ring-container">
+            <div class="score-ring">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="56" fill="none" stroke="#E8EDF5" stroke-width="12"/>
+                <circle cx="70" cy="70" r="56" fill="none" stroke="url(#grad)" stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="351.86" stroke-dashoffset="77.4" id="scoreCircle"/>
+                <defs>
+                  <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#1A3A6B"/>
+                    <stop offset="100%" style="stop-color:#2563EB"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="score-ring-num">
+                <span class="big" id="repScore">78</span>
+                <span class="small">/100</span>
+              </div>
+            </div>
+            <div class="score-level">⭐ Très fiable</div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:16px;margin-top:8px">
+            <div style="text-align:center"><div style="font-size:0.75rem;color:var(--gris)">Transactions</div><div style="font-weight:700;color:var(--bleu)">47</div></div>
+            <div style="text-align:center"><div style="font-size:0.75rem;color:var(--gris)">Litiges</div><div style="font-weight:700;color:var(--vert)">0</div></div>
+            <div style="text-align:center"><div style="font-size:0.75rem;color:var(--gris)">Ancienneté</div><div style="font-weight:700;color:var(--bleu)">3 ans</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Décomposition du score</div>
+          <div class="progress-item">
+            <div class="progress-header"><span class="label">Volume de transactions</span><span class="val">85/100</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-bleu" style="width:85%"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header"><span class="label">Régularité</span><span class="val">80/100</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-bleu" style="width:80%"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header"><span class="label">Confirmations bilatérales</span><span class="val">75/100</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-or" style="width:75%"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header"><span class="label">Litiges résolus</span><span class="val">95/100</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-vert" style="width:95%"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header"><span class="label">Ancienneté du compte</span><span class="val">60/100</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-bleu" style="width:60%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Badges obtenus</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <div style="background:var(--bleu);color:#fff;padding:8px 16px;border-radius:20px;font-size:0.82rem;font-weight:600">✓ Commerçant vérifié</div>
+            <div style="background:var(--vert);color:#fff;padding:8px 16px;border-radius:20px;font-size:0.82rem;font-weight:600">🕊 0 litige</div>
+            <div style="background:var(--or);color:var(--bleu);padding:8px 16px;border-radius:20px;font-size:0.82rem;font-weight:600">📊 50+ transactions</div>
+            <div style="background:#6C3483;color:#fff;padding:8px 16px;border-radius:20px;font-size:0.82rem;font-weight:600">📅 3 ans d'activité</div>
+          </div>
+          <div class="divider"></div>
+          <button class="btn btn-primary btn-sm" onclick="showScreen('credit')">💳 Demander un microcrédit →</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Mon profil public</div>
+          <div class="alert alert-info">
+            <span>👁️</span>
+            <div>Ce profil est visible par vos partenaires commerciaux et les institutions de microfinance.</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+            <div class="avatar" style="width:52px;height:52px;font-size:1.1rem">AM</div>
+            <div>
+              <div class="font-bold">Aminata Mahamat</div>
+              <div class="text-sm text-gris">Vente de céréales & textile · Marché Central N'Djamena</div>
+            </div>
+          </div>
+          <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px;font-size:0.82rem;color:var(--gris)">
+            🔒 Données vérifiées et immuables sur la blockchain Polygon · Dernier enregistrement : il y a 2 min
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ LITIGES ═══ -->
+    <div class="screen" id="screen-litiges">
+      <div class="alert alert-warning mb-4">
+        <span>⚖️</span>
+        <div><strong>1 litige en cours</strong> — Vous avez 48h pour soumettre vos preuves blockchain.</div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <div class="litige-card open">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+            <div>
+              <div class="font-bold" style="font-size:1rem">Litige #LT-2026-047</div>
+              <div class="text-sm text-gris">Ouvert le 28 Jan 2026</div>
+            </div>
+            <span class="litige-status status-open">🔴 En cours</span>
+          </div>
+          <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px;margin-bottom:14px">
+            <div class="text-sm"><strong>Transaction concernée :</strong> Vente de 20 sacs de mil à Oumar Idriss</div>
+            <div class="text-sm text-gris">Montant : 160 000 FCFA · TX Hash : e9b3a1f7...</div>
+          </div>
+          <div class="text-sm mb-4"><strong>Motif :</strong> Acheteur conteste la qualité — sacs reçus non conformes selon lui</div>
+          <div class="alert alert-warning" style="margin-bottom:14px">
+            <span>⏰</span>
+            <div>Il vous reste <strong>48 heures</strong> pour soumettre vos preuves blockchain</div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-primary" style="flex:1" onclick="openLitigeModal()">📎 Soumettre mes preuves</button>
+            <button class="btn btn-ghost btn-sm" onclick="showScreen('historique')">Voir TX</button>
+          </div>
+        </div>
+
+        <div class="litige-card resolved">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+            <div>
+              <div class="font-bold">Litige #LT-2025-089</div>
+              <div class="text-sm text-gris">Résolu le 15 Nov 2025</div>
+            </div>
+            <span class="litige-status status-resolved">✅ Résolu</span>
+          </div>
+          <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px;margin-bottom:12px">
+            <div class="text-sm"><strong>Transaction :</strong> Achat de 50m de tissu à Haoua Abdel</div>
+            <div class="text-sm text-gris">Montant : 85 000 FCFA</div>
+          </div>
+          <div class="alert alert-success">
+            <span>✅</span>
+            <div>Résolu en votre faveur — Preuves blockchain acceptées par l'arbitre</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Comment fonctionne la résolution de litiges ?</div>
+        <div class="grid-3" style="gap:16px">
+          <div style="text-align:center;padding:16px">
+            <div style="font-size:2rem;margin-bottom:8px">📝</div>
+            <div class="font-bold text-bleu" style="margin-bottom:4px">1. Déclaration</div>
+            <div class="text-sm text-gris">L'une des parties ouvre un litige en indiquant la transaction concernée</div>
+          </div>
+          <div style="text-align:center;padding:16px">
+            <div style="font-size:2rem;margin-bottom:8px">🔐</div>
+            <div class="font-bold text-bleu" style="margin-bottom:4px">2. Preuves blockchain</div>
+            <div class="text-sm text-gris">Chaque partie soumet ses preuves — hashées et enregistrées sur la blockchain</div>
+          </div>
+          <div style="text-align:center;padding:16px">
+            <div style="font-size:2rem;margin-bottom:8px">⚖️</div>
+            <div class="font-bold text-bleu" style="margin-bottom:4px">3. Arbitrage</div>
+            <div class="text-sm text-gris">L'arbitre consulte les preuves immuables et rend une décision documentée</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CRÉDIT ═══ -->
+    <div class="screen" id="screen-credit">
+      <div class="alert alert-success mb-4">
+        <span>✅</span>
+        <div><strong>Vous êtes éligible au microcrédit</strong> — Votre score de 78/100 vous donne accès aux crédits jusqu'à 500 000 FCFA</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Demande de microcrédit</div>
+          <div style="background:var(--bleu-light);border:1.5px solid var(--bleu);border-radius:var(--rayon-sm);padding:16px;margin-bottom:20px">
+            <div style="font-size:0.8rem;color:var(--bleu);font-weight:700;margin-bottom:6px">🔐 Garantie blockchain automatique</div>
+            <div style="font-size:0.85rem;color:var(--bleu)">Vos 47 transactions enregistrées sur la blockchain remplacent la garantie bancaire traditionnelle. Aucun document supplémentaire requis.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Montant demandé (FCFA)</label>
+            <input class="form-input" type="number" placeholder="ex: 200000" value="200000"/>
+            <div class="form-hint">Maximum autorisé selon votre score : 500 000 FCFA</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Durée de remboursement</label>
+            <select class="form-select">
+              <option>1 mois</option><option selected>3 mois</option><option>6 mois</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Objet du crédit</label>
+            <select class="form-select">
+              <option>Achat de stock marchandises</option>
+              <option>Équipement commercial</option>
+              <option>Extension de l'activité</option>
+              <option>Autre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Institution partenaire</label>
+            <select class="form-select">
+              <option>ADIE Tchad — Microcrédit solidaire</option>
+              <option>CECAM Tchad</option>
+              <option>MicroFin N'Djamena</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:14px;font-size:1rem" onclick="soumettreCredit()">
+            💳 Envoyer ma demande
+          </button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-title">Votre profil crédit</div>
+            <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">
+              <div class="score-ring" style="width:90px;height:90px">
+                <svg width="90" height="90" viewBox="0 0 90 90">
+                  <circle cx="45" cy="45" r="36" fill="none" stroke="#E8EDF5" stroke-width="8"/>
+                  <circle cx="45" cy="45" r="36" fill="none" stroke="#1A3A6B" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="226.19" stroke-dashoffset="49.76"/>
+                </svg>
+                <div class="score-ring-num"><span class="big" style="font-size:1.5rem">78</span></div>
+              </div>
+              <div>
+                <div class="font-bold text-bleu" style="font-size:1.1rem">Score : 78/100</div>
+                <div class="text-sm" style="color:var(--vert);font-weight:600">⭐ Très fiable</div>
+                <div class="text-sm text-gris mt-4" style="margin-top:6px">47 transactions vérifiées<br/>0 litige · 3 ans d'activité</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="flex justify-between text-sm"><span class="text-gris">Crédit max autorisé</span><span class="font-bold text-vert">500 000 FCFA</span></div>
+              <div class="flex justify-between text-sm"><span class="text-gris">Taux indicatif</span><span class="font-bold">2.5% / mois</span></div>
+              <div class="flex justify-between text-sm"><span class="text-gris">Délai de réponse</span><span class="font-bold">24-48h</span></div>
+            </div>
+          </div>
+          <div class="card" style="background:#0D1B35">
+            <div class="hash-label">Pourquoi ça marche ?</div>
+            <div style="color:rgba(255,255,255,0.75);font-size:0.85rem;line-height:1.7;margin-top:8px">
+              Sans MarchéTchad, vous auriez besoin d'un titre de propriété ou d'un compte bancaire pour emprunter. Avec MarchéTchad, votre <span style="color:var(--or2);font-weight:700">historique blockchain = votre garantie.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ IMF DASHBOARD ═══ -->
+    <div class="screen" id="screen-imf">
+      <div class="alert alert-info mb-4">
+        <span>🏦</span>
+        <div><strong>Vue Institution de Microfinance</strong> — ADIE Tchad · Tableau de bord des demandes de crédit</div>
+      </div>
+
+      <div class="grid-4 mb-4">
+        <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Demandes en attente</div></div>
+        <div class="stat-card vert"><div class="stat-num stat-num-sm">12</div><div class="stat-label">Crédits actifs</div></div>
+        <div class="stat-card or"><div class="stat-num stat-num-sm" style="color:var(--or)">96%</div><div class="stat-label">Taux de remboursement</div></div>
+        <div class="stat-card"><div class="stat-num stat-num-sm">2.4M</div><div class="stat-label">FCFA décaissés</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card-title section-title-sm mb-4" style="margin-bottom:16px">📥 Demandes en attente</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="imf-card" onclick="showDemande('aminata')">
+              <div class="imf-avatar">AM</div>
+              <div class="imf-info">
+                <div class="imf-name">Aminata Mahamat</div>
+                <div class="imf-meta">47 transactions · 3 ans · Marché Central N'Djamena</div>
+                <div class="mt-4 flex gap-3 items-center" style="margin-top:8px;gap:8px">
+                  <span class="imf-score-badge score-high">Score : 78/100</span>
+                  <span class="text-sm text-gris">Demande : 200 000 FCFA</span>
+                </div>
+              </div>
+            </div>
+            <div class="imf-card" onclick="showDemande('mahamat')">
+              <div class="imf-avatar" style="background:var(--vert)">MI</div>
+              <div class="imf-info">
+                <div class="imf-name">Mahamat Idriss</div>
+                <div class="imf-meta">23 transactions · 1 an · Marché de Moundou</div>
+                <div class="mt-4 flex gap-3 items-center" style="margin-top:8px;gap:8px">
+                  <span class="imf-score-badge score-med">Score : 58/100</span>
+                  <span class="text-sm text-gris">Demande : 100 000 FCFA</span>
+                </div>
+              </div>
+            </div>
+            <div class="imf-card" onclick="showDemande('fatimé')">
+              <div class="imf-avatar" style="background:var(--or)">FA</div>
+              <div class="imf-info">
+                <div class="imf-name">Fatimé Abdelkerim</div>
+                <div class="imf-meta">61 transactions · 5 ans · Marché de Sarh</div>
+                <div class="mt-4 flex gap-3 items-center" style="margin-top:8px;gap:8px">
+                  <span class="imf-score-badge score-high">Score : 91/100</span>
+                  <span class="text-sm text-gris">Demande : 450 000 FCFA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="demandeDetail">
+          <div class="card" style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gris);text-align:center;gap:12px">
+            <div style="font-size:3rem">👆</div>
+            <div>Cliquez sur une demande<br/>pour voir le profil blockchain complet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ═══ MODAL LITIGE ═══ -->
+<div class="modal-overlay" id="litigeModal">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeLitigeModal()">×</button>
+    <div class="modal-title">⚖️ Soumettre mes preuves — Litige #LT-2026-047</div>
+    <div class="alert alert-info mb-4">
+      <span>ℹ️</span>
+      <div>Vos preuves seront hashées et enregistrées sur la blockchain. Elles ne pourront plus être modifiées.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Preuve principale : reçu de transaction</label>
+      <div style="background:var(--vert-light);border-radius:var(--rayon-sm);padding:12px;border:1.5px solid var(--vert)">
+        <div class="text-sm text-vert">✅ Transaction TX #a3f7b2c1 automatiquement jointe — Hash blockchain vérifié</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Photo de la marchandise livrée</label>
+      <div style="border:2px dashed #E0E4EA;border-radius:var(--rayon-sm);padding:24px;text-align:center;cursor:pointer;background:var(--gris-light)">
+        <div style="font-size:2rem;margin-bottom:6px">📷</div>
+        <div class="text-sm text-gris">Glisser-déposer ou cliquer pour sélectionner une photo</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Votre version des faits</label>
+      <textarea class="form-textarea" placeholder="Décrivez ce qui s'est passé : j'ai livré 20 sacs de mil de qualité standard le 25 janvier, comme convenu lors de notre accord...">J'ai livré 20 sacs de mil de qualité standard le 25 janvier 2026, comme convenu. L'acheteur a réceptionné la marchandise sans réserve à ce moment-là. Les photos prouvent l'état des sacs à la livraison.</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Témoins (optionnel)</label>
+      <input class="form-input" placeholder="Numéro de téléphone d'un témoin" value="+235 66 78 34 21"/>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeLitigeModal()">Annuler</button>
+      <button class="btn btn-primary" style="flex:1" onclick="soumettrePreuves()">🔐 Soumettre sur blockchain</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL CRÉDIT ═══ -->
+<div class="modal-overlay" id="creditModal">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="document.getElementById('creditModal').classList.remove('open')">×</button>
+    <div class="success-screen">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">Demande envoyée !</div>
+      <div class="success-sub">Votre demande de microcrédit a été transmise à ADIE Tchad</div>
+    </div>
+    <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:16px;margin-bottom:16px">
+      <div class="flex justify-between text-sm mb-4" style="margin-bottom:8px"><span class="text-gris">Montant demandé</span><span class="font-bold">200 000 FCFA</span></div>
+      <div class="flex justify-between text-sm mb-4" style="margin-bottom:8px"><span class="text-gris">Durée</span><span class="font-bold">3 mois</span></div>
+      <div class="flex justify-between text-sm"><span class="text-gris">Score utilisé</span><span class="font-bold text-vert">78/100 — Très fiable</span></div>
+    </div>
+    <div class="alert alert-success">✅ Votre historique blockchain de 47 transactions a été automatiquement transmis comme garantie.</div>
+    <div class="text-sm text-gris" style="text-align:center;margin-top:12px">Réponse attendue sous 24 à 48 heures</div>
+    <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="document.getElementById('creditModal').classList.remove('open')">Fermer</button>
+  </div>
+</div>
+
+<script>
+// ═══ DATA ═══
+let currentScore = 78;
+let txType = 'vente';
+
+const transactions = [
+  {id:'TX-047',type:'vente',produit:'Mil (sac 50kg)',qte:'5 sacs',montant:75000,partenaire:'Oumar Djibrine (+235 66 44 12 87)',date:'30 Jan 2026 · 14:32',hash:'a3f7b2c1d9e4f6a8',status:'confirmed'},
+  {id:'TX-046',type:'achat',produit:'Arachides (sac)',qte:'10 sacs',montant:45000,partenaire:'Fatimé Nassour',date:'28 Jan 2026 · 09:15',hash:'f1e2d3c4b5a6e7f8',status:'confirmed'},
+  {id:'TX-045',type:'vente',produit:'Tissu (mètre)',qte:'30 mètres',montant:90000,partenaire:'Haoua Abdel',date:'26 Jan 2026 · 16:50',hash:'9b8a7c6d5e4f3a2b',status:'confirmed'},
+  {id:'TX-044',type:'vente',produit:'Riz importé',qte:'8 sacs',montant:56000,partenaire:'Abakar Moussa',date:'24 Jan 2026 · 11:20',hash:'c2d3e4f5a6b7c8d9',status:'pending'},
+  {id:'TX-043',type:'achat',produit:'Huile de palme',qte:'5 bidons',montant:25000,partenaire:'Youssouf Ali',date:'22 Jan 2026 · 08:45',hash:'e5f6a7b8c9d0e1f2',status:'confirmed'},
+  {id:'TX-042',type:'vente',produit:'Mil (sac 50kg)',qte:'15 sacs',montant:160000,partenaire:'Oumar Idriss',date:'20 Jan 2026 · 13:10',hash:'b1c2d3e4f5a6b7c8',status:'litige'},
+];
+
+const blocks = ['#1042','#1041','#1040','#1039','#1038'];
+
+// ═══ INIT ═══
+window.onload = function() {
+  renderRecentTx();
+  renderAllTx();
+  renderChain();
+  updatePreview();
+  setInterval(() => {
+    document.getElementById('lastHash').textContent = generateHash() + '...';
+  }, 3000);
+};
+
+function generateHash() {
+  const chars = '0123456789abcdef';
+  let h = '';
+  for(let i=0;i<16;i++) h += chars[Math.floor(Math.random()*16)];
+  return h;
+}
+
+function renderTxItem(tx) {
+  const badgeClass = tx.status==='confirmed'?'badge-confirmed':tx.status==='pending'?'badge-pending':'badge-litige';
+  const badgeText = tx.status==='confirmed'?'✓ Confirmée':tx.status==='pending'?'⏳ En attente':'⚠️ Litige';
+  return `
+    <div class="tx-item">
+      <div class="tx-icon ${tx.type}">${tx.type==='vente'?'📤':'📥'}</div>
+      <div class="tx-info">
+        <div class="tx-name">${tx.produit}</div>
+        <div class="tx-meta">${tx.partenaire} · ${tx.date}</div>
+        <div class="tx-hash">⛓ ${tx.hash}...</div>
+      </div>
+      <div class="tx-amount">
+        <div class="tx-fcfa ${tx.type}">${tx.type==='vente'?'+':'−'}${tx.montant.toLocaleString('fr')} FCFA</div>
+        <div style="margin-top:4px"><span class="tx-badge ${badgeClass}">${badgeText}</span></div>
+      </div>
+    </div>`;
+}
+
+function renderRecentTx() {
+  document.getElementById('recentTx').innerHTML = transactions.slice(0,3).map(renderTxItem).join('');
+}
+function renderAllTx(filter='tout') {
+  const filtered = filter==='tout' ? transactions : transactions.filter(t=>t.type===filter);
+  document.getElementById('allTx').innerHTML = filtered.map(renderTxItem).join('');
+  document.getElementById('txCount').textContent = filtered.length + ' transactions';
+}
+function filterTx(type, btn) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderAllTx(type);
+}
+
+function renderChain() {
+  const el = document.getElementById('chainAnim');
+  el.innerHTML = blocks.map((b,i) =>
+    `<div class="block ${i===0?'block-new':''}">
+      <div class="block-num">Bloc ${b}</div>
+      <div class="block-hash">${generateHash().slice(0,8)}...</div>
+    </div>${i<blocks.length-1?'<span class="chain-link">⛓</span>':''}`
+  ).join('');
+}
+
+// ═══ NAVIGATION ═══
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const titles = {
+    dashboard:'Tableau de bord',transaction:'Nouvelle transaction',
+    historique:'Historique des transactions',reputation:'Ma réputation',
+    litiges:'Litiges commerciaux',credit:'Microcrédit',
+    imf:'Interface Institution de Microfinance',confirmation:'Transaction confirmée'
+  };
+  document.getElementById('pageTitle').textContent = titles[name]||name;
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes(name)) n.classList.add('active');
+  });
+  if(name==='transaction') updatePreview();
+}
+
+// ═══ TRANSACTION ═══
+function setTxType(type) {
+  txType = type;
+  document.getElementById('btnVente').classList.toggle('active', type==='vente');
+  document.getElementById('btnAchat').classList.toggle('active', type==='achat');
+  document.getElementById('partnerLabel').textContent = type==='vente' ? 'Acheteur' : 'Vendeur';
+  document.getElementById('partnerHint').textContent = type==='vente' ? 'Numéro Mobile Money de l\'acheteur' : 'Numéro Mobile Money du vendeur';
+  document.getElementById('prevType').textContent = type==='vente' ? 'Vente' : 'Achat';
+  updatePreview();
+}
+
+function updatePreview() {
+  const now = new Date();
+  document.getElementById('prevDate').textContent =
+    now.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}) + ' · ' +
+    now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const p = document.getElementById('txProduit');
+  const q = document.getElementById('txQte');
+  const u = document.getElementById('txUnit');
+  const m = document.getElementById('txMontant');
+  if(p) document.getElementById('prevProduit').textContent = p.value;
+  if(q&&u) document.getElementById('prevQte').textContent = (q.value||'—') + ' ' + (u.value||'');
+  if(m) document.getElementById('prevMontant').textContent = parseInt(m.value||0).toLocaleString('fr') + ' FCFA';
+}
+document.addEventListener('input', updatePreview);
+
+function enregistrerTransaction() {
+  const produit = document.getElementById('txProduit').value;
+  const qte = document.getElementById('txQte').value;
+  const unit = document.getElementById('txUnit').value;
+  const montant = document.getElementById('txMontant').value;
+  const partner = document.getElementById('txPartner').value;
+  const now = new Date();
+
+  // Simuler enregistrement blockchain
+  const hash = Array.from({length:32},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+
+  // Mettre à jour score
+  currentScore = Math.min(100, currentScore + 1);
+  document.getElementById('sidebarScore').textContent = currentScore;
+  document.getElementById('sidebarFill').style.width = currentScore + '%';
+  document.getElementById('repScore').textContent = currentScore;
+
+  // Remplir écran confirmation
+  document.getElementById('confType').textContent = txType==='vente' ? 'Vente' : 'Achat';
+  document.getElementById('confProduit').textContent = produit;
+  document.getElementById('confMontant').textContent = parseInt(montant).toLocaleString('fr') + ' FCFA';
+  document.getElementById('confPartner').textContent = partner;
+  document.getElementById('confDate').textContent = now.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}) + ' à ' + now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('confHash').textContent = hash;
+  document.getElementById('confScore').textContent = currentScore + '/100';
+
+  // Ajouter à la liste
+  transactions.unshift({
+    id:'TX-'+String(48+transactions.length).padStart(3,'0'),
+    type:txType, produit, qte:qte+' '+unit,
+    montant:parseInt(montant), partenaire:partner,
+    date:now.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),
+    hash:hash.slice(0,16), status:'confirmed'
+  });
+  renderRecentTx();
+  renderAllTx();
+
+  // Ajouter nouveau bloc
+  blocks.unshift('#'+( 1043 + transactions.length));
+  renderChain();
+
+  showScreen('confirmation');
+}
+
+// ═══ LITIGES ═══
+function openLitigeModal() { document.getElementById('litigeModal').classList.add('open'); }
+function closeLitigeModal() { document.getElementById('litigeModal').classList.remove('open'); }
+function soumettrePreuves() {
+  closeLitigeModal();
+  document.querySelector('.nav-badge').textContent = '0';
+  document.querySelector('.nav-badge').style.display = 'none';
+  alert('✅ Vos preuves ont été soumises et hashées sur la blockchain.\n\nHash : ' + generateHash() + '...\n\nL\'arbitre a été notifié et rendra sa décision sous 5 jours ouvrés.');
+}
+
+// ═══ CRÉDIT ═══
+function soumettreCredit() { document.getElementById('creditModal').classList.add('open'); }
+
+// ═══ IMF ═══
+function showDemande(nom) {
+  const data = {
+    aminata: {
+      name:'Aminata Mahamat', score:78, level:'Très fiable', tx:47, annees:3,
+      volume:'485 000', taux:'94%', marché:'Marché Central N\'Djamena',
+      demande:'200 000', objet:'Achat de stock céréales (saison)', litiges:0
+    },
+    mahamat: {
+      name:'Mahamat Idriss', score:58, level:'En développement', tx:23, annees:1,
+      volume:'210 000', taux:'82%', marché:'Marché de Moundou',
+      demande:'100 000', objet:'Équipement commercial', litiges:1
+    },
+    fatimé: {
+      name:'Fatimé Abdelkerim', score:91, level:'Exceptionnel', tx:61, annees:5,
+      volume:'820 000', taux:'98%', marché:'Marché de Sarh',
+      demande:'450 000', objet:'Extension de l\'activité', litiges:0
+    }
+  };
+  const d = data[nom];
+  const scoreColor = d.score>=75?'var(--vert)':d.score>=50?'var(--or)':'var(--rouge)';
+  document.getElementById('demandeDetail').innerHTML = `
+    <div class="card">
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:20px">
+        <div class="avatar" style="width:52px;height:52px;font-size:1.1rem">${d.name.split(' ').map(n=>n[0]).join('')}</div>
+        <div>
+          <div class="font-bold" style="font-size:1.05rem">${d.name}</div>
+          <div class="text-sm text-gris">${d.marché}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px;text-align:center">
+          <div style="font-family:'Playfair Display',serif;font-size:1.8rem;color:${scoreColor};font-weight:900">${d.score}</div>
+          <div class="text-sm text-gris">Score MarchéTchad</div>
+          <div style="font-size:0.78rem;color:${scoreColor};font-weight:700">${d.level}</div>
+        </div>
+        <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px">
+          <div class="flex justify-between text-sm mb-4" style="margin-bottom:6px"><span class="text-gris">Transactions</span><span class="font-bold">${d.tx}</span></div>
+          <div class="flex justify-between text-sm mb-4" style="margin-bottom:6px"><span class="text-gris">Ancienneté</span><span class="font-bold">${d.annees} ans</span></div>
+          <div class="flex justify-between text-sm mb-4" style="margin-bottom:6px"><span class="text-gris">Confirmations</span><span class="font-bold">${d.taux}</span></div>
+          <div class="flex justify-between text-sm"><span class="text-gris">Litiges</span><span class="font-bold" style="color:${d.litiges?'var(--rouge)':'var(--vert)'}">${d.litiges}</span></div>
+        </div>
+      </div>
+      <div style="background:var(--bleu-light);border-radius:var(--rayon-sm);padding:12px;margin-bottom:16px">
+        <div style="font-size:0.8rem;color:var(--bleu);font-weight:700;margin-bottom:4px">📊 Données blockchain vérifiées</div>
+        <div class="text-sm" style="color:var(--bleu)">Volume mensuel moyen : <strong>${d.volume} FCFA</strong></div>
+      </div>
+      <div style="background:var(--gris-light);border-radius:var(--rayon-sm);padding:12px;margin-bottom:16px">
+        <div class="flex justify-between text-sm mb-4" style="margin-bottom:6px"><span class="text-gris">Montant demandé</span><span class="font-bold">${d.demande} FCFA</span></div>
+        <div class="text-sm text-gris">Objet : ${d.objet}</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-success" style="flex:1" onclick="approuverCredit('${d.name}','${d.demande}')">✅ Approuver</button>
+        <button class="btn btn-danger btn-sm">❌ Rejeter</button>
+        <button class="btn btn-ghost btn-sm">📋 Infos</button>
+      </div>
+    </div>`;
+}
+
+function approuverCredit(name, montant) {
+  alert('✅ Crédit approuvé !\n\n' + name + ' — ' + montant + ' FCFA\n\nLa décision a été enregistrée sur la blockchain.\nLe commerçant sera notifié sur son application MarchéTchad.');
+}
+</script>
+</body>
+</html>
